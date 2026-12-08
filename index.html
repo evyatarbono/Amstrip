@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Amsterdam Trip">
-    <title>Amsterdam Trip Planner (2026-11-04 - 2026-11-08)</title>
+    <meta name="apple-mobile-web-app-title" content="Budapest Trip">
+    <title>Budapest Trip Planner (2027-02-03 - 2027-02-08)</title>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -51,6 +51,8 @@
             --sun: #FFD23F;
             --danger: #C42B12;
             --danger-soft: #FFE1DA;
+            --warn: #7A5000;
+            --warn-soft: #FFEDB3;
             --cat-food: #FF8A3D;
             --cat-culture: #9B6BFF;
             --cat-shopping: #FF7EB6;
@@ -212,7 +214,38 @@
         .cat-shopping { --dot: var(--cat-shopping); }
         .cat-travel { --dot: var(--cat-travel); }
         .cat-sightseeing { --dot: var(--cat-sight); }
+        /* Opening hours on the spot's day, from Google Maps */
+        .spot-hours { display: flex; align-items: center; gap: 5px; width: fit-content; max-width: 100%; margin: 4px 0 0 -6px; padding: 1px 6px; border-radius: 7px; font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--ink-2); }
+        .spot-hours i { font-size: 11px; }
+        .spot-hours.tone-warn { background: var(--warn-soft); color: var(--warn); }
+        .spot-hours.tone-bad { background: var(--danger-soft); color: var(--danger); }
         .meal-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--sun); color: var(--ink); font-size: 11px; font-weight: 700; text-transform: capitalize; }
+
+        /* A spot's list (dishes to try, shopping list): tap an entry to tick it off.
+           Tinted with the category color through --dot (set by the cat-* class). */
+        .spot-list { margin: 8px 0 2px 34px; }
+        .spot-list-label { display: flex; align-items: center; gap: 6px; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+        .spot-list-label i { color: var(--ink); font-size: 11px; }
+        .spot-list-label b { margin-left: auto; font-weight: 500; color: var(--ink); }
+        .spot-list-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .list-pill, .form-entry {
+            display: inline-flex; align-items: center; max-width: 100%;
+            border: 1.5px solid var(--ink); border-radius: 999px;
+            background: color-mix(in srgb, var(--dot, var(--cat-food)) 22%, var(--surface));
+            color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.3; text-align: left; overflow-wrap: anywhere;
+        }
+        .list-pill { gap: 6px; min-height: 32px; padding: 4px 12px 4px 5px; }
+        .list-tick {
+            width: 20px; height: 20px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid var(--ink); border-radius: 50%;
+            background: var(--surface); color: transparent; font-size: 10px;
+        }
+        .list-pill.is-done { background: var(--surface); border-color: var(--soft-line); color: var(--ink-3); text-decoration: line-through; }
+        .list-pill.is-done .list-tick { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+        .form-entry { gap: 2px; padding: 2px 2px 2px 11px; font-size: 14px; }
+        .form-entry button { width: 30px; height: 30px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--ink-2); }
+        .form-entry button:active { background: var(--ink); color: var(--surface); }
 
         /* ===== Timeline: each day is a metro line in its own color ===== */
         .timeline-item-row {
@@ -330,9 +363,9 @@
             <div class="flex justify-between items-start gap-3">
                 <div class="min-w-0">
                     <div class="header-label">Trip to</div>
-                    <h1 class="header-code">AMS</h1>
-                    <div class="font-bold text-[15px] mt-1.5 truncate">Amsterdam</div>
-                    <p class="font-mono text-[11px] mt-0.5 opacity-80">Nov 4 – Nov 8, 2026</p>
+                    <h1 class="header-code">BUD</h1>
+                    <div class="font-bold text-[15px] mt-1.5 truncate">Budapest</div>
+                    <p class="font-mono text-[11px] mt-0.5 opacity-80">Feb 3 – Feb 8, 2027</p>
                 </div>
                 <button id="pwaHelpBtn" class="sticker flex-shrink-0 bg-white text-slate-900 rounded-xl text-xs font-bold px-3 py-2 flex items-center gap-1.5">
                     <i class="fa-solid fa-mobile-screen"></i>
@@ -377,6 +410,12 @@
                 <div class="w-full bg-white h-3 rounded-full overflow-hidden mt-4 border-2 border-slate-900">
                     <div id="dayProgressBar" class="bg-brand-500 h-full rounded-full transition-all duration-300 w-0"></div>
                 </div>
+
+                <!-- The day's stops in order on Google Maps, starting at the hotel -->
+                <a id="dayRouteLink" target="_blank" rel="noopener noreferrer" style="display: none" class="mt-3 items-center gap-2 text-[13px] font-bold text-slate-900 underline decoration-2 underline-offset-4">
+                    <i class="fa-solid fa-route"></i>
+                    <span>Day route on Google Maps</span>
+                </a>
             </div>
 
             <!-- Action Controls Bar -->
@@ -419,6 +458,7 @@
 
         <footer class="text-center py-4 px-4 text-xs text-slate-600 border-t border-slate-200 mt-auto">
             <span>Tap a spot to tick it off · Drag <i class="fa-solid fa-grip-vertical"></i> to reorder</span>
+            <span class="block mt-1 font-mono text-slate-500">Made with TripCraft v3.1.1</span>
         </footer>
     </div>
 
@@ -441,7 +481,7 @@
 
     <!-- Add/Edit Activity Modal -->
     <div id="itemModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-custom hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4 transition-opacity">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 shadow-2xl transform transition-transform border border-slate-100">
+        <div class="bg-white w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl p-6 shadow-2xl transform transition-transform border border-slate-100">
             <div class="flex justify-between items-center mb-4">
                 <h3 id="modalTitle" class="font-display font-extrabold tracking-tight text-[26px] leading-tight text-slate-900">Add a spot</h3>
                 <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600 p-1">
@@ -482,6 +522,19 @@
                 <div>
                     <label for="itemNotesInput" class="block text-[13px] font-medium text-slate-900 mb-1.5">Notes</label>
                     <input type="text" id="itemNotesInput" placeholder="Tickets, opening hours, reservations" class="w-full px-3.5 py-2.5 bg-white border-2 border-slate-200 rounded-xl text-[15px] focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-900">
+                </div>
+
+                <div id="listField" class="hidden">
+                    <label id="listLabel" for="listInput" class="block text-[13px] font-medium text-slate-900 mb-1.5">Dishes to try</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="listInput" autocomplete="off" enterkeyhint="enter" class="flex-1 min-w-0 px-3.5 py-2.5 bg-white border-2 border-slate-200 rounded-xl text-[15px] focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-900">
+                        <button type="button" id="addListBtn" class="sticker flex-shrink-0 px-3.5 rounded-xl bg-white text-slate-900 text-sm font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus text-[11px]"></i>
+                            <span>Add</span>
+                        </button>
+                    </div>
+                    <ul id="listChips" class="flex flex-wrap gap-1.5 mt-2 empty:hidden" aria-labelledby="listLabel"></ul>
+                    <p id="listHint" class="text-[11px] text-slate-600 mt-1"></p>
                 </div>
 
                 <input type="hidden" id="editingItemId" value="">
@@ -526,537 +579,4017 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'trip_amsterdam_v2_1793140509580';
+        const STORAGE_KEY = 'trip_budapest_v2_1796759493364';
         const defaultData = {
   "activeDayId": "day1",
   "days": [
     {
       "id": "day1",
       "dayNumber": 1,
-      "date": "Nov 4",
+      "date": "Feb 3",
       "weekday": "Wed",
-      "title": "Day 1: Nov 4",
-      "subtitle": "Arrival & Centrum & Damrak",
-      "area": "Centrum & Damrak",
+      "title": "Day 1: Feb 3",
+      "subtitle": "Arrival & Budapest City Center",
+      "area": "Budapest City Center",
       "items": [
         {
-          "id": "travel-1793135487026-s126v",
-          "title": "Arrive in Amsterdam",
+          "id": "travel-1796758672913-1j4nf",
+          "title": "Arrive in Budapest",
           "category": "Travel & Hotel",
           "notes": "",
-          "mapQuery": "Amsterdam",
-          "time": "10:00",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-s95wlj",
-          "title": "C&A",
-          "category": "Shopping",
-          "notes": "Buikslotermeerplein 298, 1025 GB Amsterdam, Netherlands",
-          "mapQuery": "C&A, Amsterdam",
-          "time": "10:15",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-rrqb8p",
-          "title": "Albert Heijn",
-          "category": "Food & Drink",
-          "notes": "",
-          "mapQuery": "Albert Heijn, Amsterdam",
-          "time": "14:30",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-t6v4xx",
-          "title": "Fabel Friet Runstraat",
-          "category": "Food & Drink",
-          "notes": "Runstraat 1, 1016 GJ Amsterdam, Netherlands",
-          "mapQuery": "Fabel Friet Runstraat, Amsterdam",
-          "time": "15:00",
-          "isMeal": true,
-          "mealType": "lunch",
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-vb7rrl",
-          "title": "The Dolphins",
-          "category": "Sightseeing",
-          "notes": "Kerkstraat 39, 1017 GB Amsterdam, Netherlands",
-          "mapQuery": "The Dolphins, Amsterdam",
-          "time": "16:30",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-hifmxj",
-          "title": "Louis Vuitton Pieter Cornelisz Hooftstraat",
-          "category": "Shopping",
-          "notes": "Pieter Cornelisz Hooftstraat 67, 1071 BP Amsterdam, Netherlands",
-          "mapQuery": "Louis Vuitton Pieter Cornelisz Hooftstraat, Amsterdam",
-          "time": "17:00",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-zznsvg",
-          "title": "nNea Pizza",
-          "category": "Food & Drink",
-          "notes": "Bilderdijkstraat 92, 1053 KX Amsterdam, Netherlands",
-          "mapQuery": "nNea Pizza, Amsterdam",
+          "mapQuery": "Budapest",
           "time": "19:30",
-          "isMeal": true,
-          "mealType": "dinner",
+          "isMeal": false,
+          "mealType": null,
           "completed": false
+        },
+        {
+          "id": "custom-1796759258132",
+          "title": "Burger King Budapest, Váci u 7, 1051 Hungary",
+          "category": "Sightseeing",
+          "time": "19:30",
+          "notes": "",
+          "mapQuery": "Burger King Budapest, Váci u 7, 1051 Hungary",
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Burger King",
+            "address": "Budapest, Váci u 7, 1051 Hungary",
+            "location": {
+              "lat": 47.495329,
+              "lng": 19.051394
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    540,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Burger King Budapest, Váci u 7, 1051 Hungary",
+            "checkedAt": "2026-12-08"
+          },
+          "mealType": null,
+          "isMeal": false
         }
-      ]
+      ],
+      "routeStraightened": true
     },
     {
       "id": "day2",
       "dayNumber": 2,
-      "date": "Nov 5",
+      "date": "Feb 4",
       "weekday": "Thu",
-      "title": "Day 2: Nov 5",
-      "subtitle": "Museum Quarter & Leidseplein",
-      "area": "Museum Quarter & Leidseplein",
+      "title": "Day 2: Feb 4",
+      "subtitle": "Budapest Cultural Quarter",
+      "area": "Budapest Cultural Quarter",
       "items": [
         {
-          "id": "item-1793135487024-6behk7",
-          "title": "Art Zoo Museum",
-          "category": "Culture & Museum",
-          "notes": "Herengracht 368, 1016 CH Amsterdam, Netherlands",
-          "mapQuery": "Art Zoo Museum, Amsterdam",
-          "time": "09:30",
+          "id": "item-1796758672910-48l4rt",
+          "title": "McDonald's",
+          "category": "Sightseeing",
+          "notes": "Budapest, Teréz krt. 55, 1062 Hungary",
+          "mapQuery": "McDonald's, Budapest",
+          "time": "10:00",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "McDonald's",
+            "address": "Budapest, Teréz krt. 55, 1062 Hungary",
+            "location": {
+              "lat": 47.5099173,
+              "lng": 19.057263499999998
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    360,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    360,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    360,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    360,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    360,
+                    1560
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    420,
+                    1560
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    420,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "McDonald's, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487023-aaw9dp",
-          "title": "RUMA",
-          "category": "Food & Drink",
-          "notes": "formerly De beste Lekkernij) (Herenstraat 24A, 1015 CB Amsterdam, Netherlands",
-          "mapQuery": "RUMA, Amsterdam",
-          "time": "11:45",
+          "id": "item-1796758672910-s3iapn",
+          "title": "Westend",
+          "category": "Sightseeing",
+          "notes": "",
+          "mapQuery": "Westend, Budapest",
+          "time": "11:00",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Westend",
+            "address": "Budapest, Váci út 1-3, 1062 Hungary",
+            "location": {
+              "lat": 47.5138536,
+              "lng": 19.059258099999997
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    480,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    480,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    480,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    480,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    480,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    480,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    480,
+                    1320
+                  ]
+                ]
+              }
+            ],
+            "query": "Westend, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-h4a2sq",
-          "title": "Launch at La Zoccola del Pacioccone",
+          "id": "item-1796758672911-vn3p2z",
+          "title": "Buddha Original",
+          "category": "Sightseeing",
+          "notes": "Budapest, Kristóf tér 3, 1052 Hungary",
+          "mapQuery": "Buddha Original, Budapest",
+          "time": "11:30",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "BUDDHA ORIGINAL",
+            "address": "Budapest, Teréz krt. 46, 1066 Hungary",
+            "location": {
+              "lat": 47.508033999999995,
+              "lng": 19.059027
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    660,
+                    1350
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    660,
+                    1350
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    660,
+                    1350
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    660,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    660,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    660,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    660,
+                    1350
+                  ]
+                ]
+              }
+            ],
+            "query": "Buddha Original, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672910-zc7zd8",
+          "title": "Tutto Restaurant & Bar",
           "category": "Food & Drink",
-          "notes": "Nieuwe Nieuwstraat 22HS, 1012 NH Amsterdam, Netherlands",
-          "mapQuery": "La Zoccola del Pacioccone, Amsterdam",
+          "notes": "Budapest, Nagymező u. 38, 1065 Hungary",
+          "mapQuery": "Tutto Restaurant & Bar, Budapest",
+          "time": "13:00",
+          "isMeal": true,
+          "mealType": "lunch",
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Tutto Restaurant & Bar",
+            "address": "Budapest, Nagymező u. 38, 1065 Hungary",
+            "location": {
+              "lat": 47.504659499999995,
+              "lng": 19.058387
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1410
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1410
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1410
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1410
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1410
+                  ]
+                ]
+              }
+            ],
+            "query": "Tutto Restaurant & Bar, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-75dn7x",
+          "title": "Hot Stone Steakhouse Budapest",
+          "category": "Food & Drink",
+          "notes": "Budapest, Október 6. u. 7, 1051 Hungary",
+          "mapQuery": "Hot Stone Steakhouse Budapest",
           "time": "14:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Hot Stone Steakhouse Budapest",
+            "address": "Budapest, Október 6. u. 7, 1051 Hungary",
+            "location": {
+              "lat": 47.50025,
+              "lng": 19.051249
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "Hot Stone Steakhouse Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-jwpfze",
-          "title": "Seji's World",
+          "id": "item-1796758672911-10aemx",
+          "title": "Alelí Budapest",
           "category": "Sightseeing",
-          "notes": "",
-          "mapQuery": "Seji's World, Amsterdam",
+          "notes": "Budapest, Wekerle Sándor utca 3, 1051 Hungary",
+          "mapQuery": "Alelí Budapest",
           "time": "15:00",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Alelí Budapest",
+            "address": "Budapest, Wekerle Sándor utca 3, 1051 Hungary",
+            "location": {
+              "lat": 47.496907,
+              "lng": 19.0490382
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Alelí Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-xupajw",
-          "title": "The Gamekeeper",
-          "category": "Sightseeing",
-          "notes": "",
-          "mapQuery": "The Gamekeeper, Amsterdam",
-          "time": "15:00",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-mfxync",
-          "title": "A Space Oddity",
-          "category": "Sightseeing",
-          "notes": "",
-          "mapQuery": "A Space Oddity, Amsterdam",
+          "id": "item-1796758672911-qp16hj",
+          "title": "C&A",
+          "category": "Shopping",
+          "notes": "Budapest, Vörösmarty tér 1, 1051 Hungary",
+          "mapQuery": "C&A, Budapest",
           "time": "16:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "C&A",
+            "address": "Budapest, Vörösmarty tér 1, 1051 Hungary",
+            "location": {
+              "lat": 47.4961061,
+              "lng": 19.0504405
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    600,
+                    1230
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    600,
+                    1230
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    600,
+                    1230
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    600,
+                    1230
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    600,
+                    1230
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    600,
+                    1230
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              }
+            ],
+            "query": "C&A, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-hrdwsk",
-          "title": "MONTY'S Toasties ☀️",
-          "category": "Food & Drink",
-          "notes": "Eerste Anjeliersdwarsstraat 16, 1015 NR Amsterdam, Netherlands",
-          "mapQuery": "MONTY'S Toasties ☀️, Amsterdam",
-          "time": "16:30",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-q5tnn5",
-          "title": "Henk Comics",
+          "id": "item-1796758672910-u0t1g8",
+          "title": "FURIA",
           "category": "Sightseeing",
-          "notes": "",
-          "mapQuery": "Henk Comics, Amsterdam",
-          "time": "17:00",
+          "notes": "Budapest, Irányi u. 6, 1056 Hungary",
+          "mapQuery": "FURIA, Budapest",
+          "time": "17:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "FURIA",
+            "address": "Budapest, Irányi u. 6, 1056 Hungary",
+            "location": {
+              "lat": 47.491159599999996,
+              "lng": 19.0528603
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    780,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    780,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    780,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    780,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "FURIA, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-whhqli",
-          "title": "Skechers",
-          "category": "Shopping",
-          "notes": "",
-          "mapQuery": "Skechers, Amsterdam",
-          "time": "17:00",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-dq2i38",
-          "title": "Cannabis Bakehouse Store Amsterdam",
-          "category": "Shopping",
-          "notes": "",
-          "mapQuery": "Cannabis Bakehouse Store Amsterdam",
+          "id": "item-1796758672910-u0oex3",
+          "title": "Spago Budapest by Wolfgang Puck",
+          "category": "Sightseeing",
+          "notes": "Budapest, Váci u 36, 1056 Hungary",
+          "mapQuery": "Spago Budapest by Wolfgang Puck",
           "time": "18:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Spago Budapest by Wolfgang Puck",
+            "address": "Budapest, Váci u 36, 1056 Hungary",
+            "location": {
+              "lat": 47.4921544,
+              "lng": 19.0540013
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    1080,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    1080,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    1080,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    1080,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    1080,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    1080,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    1080,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "Spago Budapest by Wolfgang Puck",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-i9s9rv",
-          "title": "Pizza Beppe Rozenboomsteeg - Amsterdam Spui",
+          "id": "item-1796758672910-6ddjrz",
+          "title": "Pizza Manufaktúra",
           "category": "Food & Drink",
-          "notes": "Rozenboomsteeg 12-14, 1012 PR Amsterdam, Netherlands",
-          "mapQuery": "Pizza Beppe Rozenboomsteeg - Amsterdam Spui",
+          "notes": "",
+          "mapQuery": "Pizza Manufaktúra, Budapest",
           "time": "19:30",
           "isMeal": true,
           "mealType": "dinner",
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Pizza Manufaktúra",
+            "address": "Budapest, Csarnok tér 5, 1093 Hungary",
+            "location": {
+              "lat": 47.486658399999996,
+              "lng": 19.0604022
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    660,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    660,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    660,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    660,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    660,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    660,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    660,
+                    1260
+                  ]
+                ]
+              }
+            ],
+            "query": "Pizza Manufaktúra, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         }
-      ]
+      ],
+      "routeStraightened": true
     },
     {
       "id": "day3",
       "dayNumber": 3,
-      "date": "Nov 6",
+      "date": "Feb 5",
       "weekday": "Fri",
-      "title": "Day 3: Nov 6",
-      "subtitle": "Jordaan & 9 Streets",
-      "area": "Jordaan & 9 Streets",
+      "title": "Day 3: Feb 5",
+      "subtitle": "Budapest Waterfront & Parks",
+      "area": "Budapest Waterfront & Parks",
       "items": [
         {
-          "id": "item-1793135487024-vrbqvh",
-          "title": "Albert Cuyp Markt",
+          "id": "item-1796758672910-975m2c",
+          "title": "HalfPrice",
           "category": "Sightseeing",
-          "notes": "Albert Cuypstraat 101, 1072 VV Amsterdam, Netherlands",
-          "mapQuery": "Albert Cuyp Markt, Amsterdam",
+          "notes": "Budapest, Vörösmarty tér 1, 1051 Hungary",
+          "mapQuery": "HalfPrice, Budapest",
+          "time": "10:00",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "HalfPrice",
+            "address": "Budapest, Vörösmarty tér 1, 1051 Hungary",
+            "location": {
+              "lat": 47.496210999999995,
+              "lng": 19.050213
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              }
+            ],
+            "query": "HalfPrice, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-b3d92r",
+          "title": "Hard Rock Cafe",
+          "category": "Food & Drink",
+          "notes": "Budapest, Deák Ferenc u. 3-5, 1051 Hungary",
+          "mapQuery": "Hard Rock Cafe, Budapest",
+          "time": "11:00",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Hard Rock Cafe Budapest",
+            "address": "Budapest, Deák Ferenc u. 3-5, 1051 Hungary",
+            "location": {
+              "lat": 47.495973,
+              "lng": 19.050791
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    600,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    600,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    600,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    600,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    600,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    600,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    600,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Hard Rock Cafe, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-2u26rh",
+          "title": "Centrál Grand Cafe & Bar",
+          "category": "Food & Drink",
+          "notes": "Budapest, Károlyi utca 9, 1053 Hungary",
+          "mapQuery": "Centrál Grand Cafe & Bar, Budapest",
           "time": "11:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Centrál Grand Cafe & Bar",
+            "address": "Budapest, Károlyi utca 9, 1053 Hungary",
+            "location": {
+              "lat": 47.491985,
+              "lng": 19.056884
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    540,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    540,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    540,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    540,
+                    1320
+                  ]
+                ]
+              }
+            ],
+            "query": "Centrál Grand Cafe & Bar, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-qv6gx7",
-          "title": "Sportshop Peterjan B.V.",
-          "category": "Shopping",
-          "notes": "",
-          "mapQuery": "Sportshop Peterjan B.V., Amsterdam",
+          "id": "item-1796758672910-q45tjc",
+          "title": "for sale pub",
+          "category": "Food & Drink",
+          "notes": "Budapest, Vámház krt. 2, 1056 Hungary",
+          "mapQuery": "for sale pub, Budapest",
           "time": "13:00",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
+          "isMeal": true,
+          "mealType": "lunch",
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "for sale pub",
+            "address": "Budapest, Vámház krt. 2, 1053 Hungary",
+            "location": {
+              "lat": 47.4875581,
+              "lng": 19.0581389
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1500
+                  ]
+                ]
+              }
+            ],
+            "query": "for sale pub, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-drofzt",
-          "title": "Ulla Popken",
-          "category": "Shopping",
-          "notes": "Ceintuurbaan 288h, 1072 GK Amsterdam, Netherlands",
-          "mapQuery": "Ulla Popken, Amsterdam",
-          "time": "13:00",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-kj96bq",
-          "title": "Warmoesstraat 36H",
-          "category": "Sightseeing",
-          "notes": "Warmoesstraat 36H, 1012 JE Amsterdam, Netherlands",
-          "mapQuery": "Warmoesstraat 36H, Amsterdam",
+          "id": "item-1796758672911-z0ex71",
+          "title": "Beerstro14 Steak House Restaurant",
+          "category": "Food & Drink",
+          "notes": "Budapest, Károlyi utca 12, 1053 Hungary",
+          "mapQuery": "Beerstro14 Steak House Restaurant, Budapest",
           "time": "14:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Beerstro14 Steak House Restaurant",
+            "address": "Budapest, Károlyi utca 12, 1053 Hungary",
+            "location": {
+              "lat": 47.492018699999996,
+              "lng": 19.0572676
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    960
+                  ],
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    960
+                  ],
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    960
+                  ],
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    960
+                  ],
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    960
+                  ],
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    960
+                  ],
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Beerstro14 Steak House Restaurant, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-hp7t6i",
-          "title": "MOAK Pancakes City Center",
-          "category": "Food & Drink",
-          "notes": "Jodenbreestraat 144, 1011 NS Amsterdam, Netherlands",
-          "mapQuery": "MOAK Pancakes City Center, Amsterdam",
+          "id": "item-1796758672909-rz90j9",
+          "title": "adidas Outlet Store Budapest, Duna Haz",
+          "category": "Shopping",
+          "notes": "Budapest, Duna Ház, Boráros tér 7, 1095 Hungary",
+          "mapQuery": "adidas Outlet Store Budapest, Duna Haz",
           "time": "15:00",
-          "isMeal": true,
-          "mealType": "lunch",
-          "completed": false
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "adidas Outlet Store Budapest, Duna Haz",
+            "address": "Budapest, Duna Ház, Boráros tér 7, 1095 Hungary",
+            "location": {
+              "lat": 47.478621999999994,
+              "lng": 19.067463
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    600,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    600,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    600,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    600,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    600,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    600,
+                    1020
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": []
+              }
+            ],
+            "query": "adidas Outlet Store Budapest, Duna Haz",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-cjtuqa",
-          "title": "FEBO Amsterdam - Leidsestraat",
-          "category": "Food & Drink",
-          "notes": "",
-          "mapQuery": "FEBO Amsterdam - Leidsestraat",
+          "id": "item-1796758672911-ndn25o",
+          "title": "Primark Arena Mall",
+          "category": "Shopping",
+          "notes": "Budapest, Kerepesi út 9, 1087 Hungary",
+          "mapQuery": "Primark Arena Mall, Budapest",
+          "time": "16:30",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Primark",
+            "address": "Budapest, Arena Mall, Kerepesi út 9, 1087 Hungary",
+            "location": {
+              "lat": 47.4983929,
+              "lng": 19.0934681
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    600,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    600,
+                    1140
+                  ]
+                ]
+              }
+            ],
+            "query": "Primark Arena Mall, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672909-e0urst",
+          "title": "TEDi",
+          "category": "Sightseeing",
+          "notes": "Budapest, József krt. 3-7, 1088 Hungary",
+          "mapQuery": "TEDi, Budapest",
           "time": "17:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "TEDi",
+            "address": "Budapest, Üllői út 661, 1182 Hungary",
+            "location": {
+              "lat": 47.433302,
+              "lng": 19.201205599999998
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    540,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    540,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    540,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    540,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    540,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    540,
+                    1140
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    540,
+                    1080
+                  ]
+                ]
+              }
+            ],
+            "query": "TEDi, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-1sbjcy",
-          "title": "Moca Choco",
+          "id": "item-1796758672910-6c3dha",
+          "title": "CRUDO PIZZA",
           "category": "Food & Drink",
-          "notes": "Eerste van der Helststraat 27, 1073 XG Amsterdam, Netherlands",
-          "mapQuery": "Moca Choco, Amsterdam",
-          "time": "18:30",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "meal-d-3-1793135487028",
-          "title": "Dinner in Jordaan & 9 Streets",
-          "category": "Food & Drink",
-          "notes": "Search for a spot near where the day takes you",
-          "mapQuery": "dinner Jordaan & 9 Streets Amsterdam",
+          "notes": "Budapest, Fehér Hajó u. 2-6, 1052 Hungary",
+          "mapQuery": "CRUDO PIZZA, Budapest",
           "time": "19:30",
           "isMeal": true,
           "mealType": "dinner",
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "CRUDO PIZZA",
+            "address": "Budapest, Fehér Hajó u. 2-6, 1052 Hungary",
+            "location": {
+              "lat": 47.495967199999996,
+              "lng": 19.05263
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    690,
+                    1290
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    690,
+                    1290
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    690,
+                    1290
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    690,
+                    1290
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    690,
+                    1290
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    690,
+                    1290
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    690,
+                    1290
+                  ]
+                ]
+              }
+            ],
+            "query": "CRUDO PIZZA, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         }
-      ]
+      ],
+      "routeStraightened": true
     },
     {
       "id": "day4",
       "dayNumber": 4,
-      "date": "Nov 7",
+      "date": "Feb 6",
       "weekday": "Sat",
-      "title": "Day 4: Nov 7",
-      "subtitle": "Amsterdam-Noord",
-      "area": "Amsterdam-Noord",
+      "title": "Day 4: Feb 6",
+      "subtitle": "Budapest Historic District",
+      "area": "Budapest Historic District",
       "items": [
         {
-          "id": "item-1793135487024-dl0z5t",
-          "title": "Hope Special Sizes",
-          "category": "Sightseeing",
-          "notes": "",
-          "mapQuery": "Hope Special Sizes, Amsterdam",
+          "id": "item-1796758672910-l4qgqw",
+          "title": "Donuterie Cafe",
+          "category": "Food & Drink",
+          "notes": "Budapest, Bajcsy-Zsilinszky út 56, 1054 Hungary",
+          "mapQuery": "Donuterie Cafe, Budapest",
           "time": "10:00",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Donuterie Cafe | Bajcsy-Zsilinszky",
+            "address": "Budapest, Bajcsy-Zsilinszky út 56, 1054 Hungary",
+            "location": {
+              "lat": 47.505732699999996,
+              "lng": 19.0548494
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    510,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    510,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    510,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    510,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    510,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    600,
+                    1140
+                  ]
+                ]
+              }
+            ],
+            "query": "Donuterie Cafe, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-o19r6q",
-          "title": "Lindt",
-          "category": "Shopping",
-          "notes": "Sugar City Plaza 82-84, 1165 PA Halfweg, Netherlands",
-          "mapQuery": "Lindt, Amsterdam",
-          "time": "11:30",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-6hyh3h",
-          "title": "Elbenwald",
+          "id": "item-1796758672911-oj3j1e",
+          "title": "Shoes on the Danube Bank",
           "category": "Sightseeing",
-          "notes": "",
-          "mapQuery": "Elbenwald, Amsterdam",
+          "notes": "Budapest, 1054 Hungary",
+          "mapQuery": "Shoes on the Danube Bank, Budapest",
+          "time": "11:00",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Shoes on the Danube Bank",
+            "address": "Budapest, 1054 Hungary",
+            "location": {
+              "lat": 47.503927399999995,
+              "lng": 19.0448015
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "Shoes on the Danube Bank, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-8hlmtl",
+          "title": "Fisherman's Bastion",
+          "category": "Sightseeing",
+          "notes": "Budapest, 1014 Hungary",
+          "mapQuery": "Fisherman's Bastion, Budapest",
           "time": "11:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Fisherman's Bastion",
+            "address": "Budapest, 1014 Hungary",
+            "location": {
+              "lat": 47.5021827,
+              "lng": 19.034781199999998
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "Fisherman's Bastion, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-41hwl8",
-          "title": "Manneken Pis Nieuwendijk",
+          "id": "item-1796758672910-5qpmwx",
+          "title": "Gordon Ramsay Bar & Grill Budapest",
           "category": "Food & Drink",
-          "notes": "Nieuwendijk 222, 1012 MX Amsterdam, Netherlands",
-          "mapQuery": "Manneken Pis Nieuwendijk, Amsterdam",
-          "time": "11:30",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-cn41wu",
-          "title": "Hard Rock Cafe Amsterdam",
-          "category": "Food & Drink",
-          "notes": "",
-          "mapQuery": "Hard Rock Cafe Amsterdam",
+          "notes": "Budapest, Dorottya u. 2, 1051 Hungary",
+          "mapQuery": "Gordon Ramsay Bar & Grill Budapest",
           "time": "13:00",
           "isMeal": true,
           "mealType": "lunch",
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Gordon Ramsay Bar & Grill Budapest",
+            "address": "Budapest, Dorottya u. 2, 1051 Hungary",
+            "location": {
+              "lat": 47.4970602,
+              "lng": 19.0494627
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    390,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    390,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    390,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    390,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    390,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    390,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    390,
+                    1500
+                  ]
+                ]
+              }
+            ],
+            "query": "Gordon Ramsay Bar & Grill Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-sg2wcz",
-          "title": "Subway",
+          "id": "item-1796758672911-os2fu7",
+          "title": "Prime Steak & Wine",
           "category": "Food & Drink",
-          "notes": "Reguliersbreestraat 27, 1017 CL Amsterdam, Netherlands",
-          "mapQuery": "Subway, Amsterdam",
+          "notes": "Budapest, Sas u 18, 1051 Hungary",
+          "mapQuery": "Prime Steak & Wine, Budapest",
           "time": "14:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Prime Steak & Wine",
+            "address": "Budapest, Sas u 18, 1051 Hungary",
+            "location": {
+              "lat": 47.5015971,
+              "lng": 19.0516045
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": []
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    1080,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    1080,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    1080,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    1080,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": []
+              }
+            ],
+            "query": "Prime Steak & Wine, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-7zua82",
-          "title": "Subway",
+          "id": "item-1796758672910-mwcyg4",
+          "title": "2D Café Beloved",
           "category": "Food & Drink",
-          "notes": "Ceintuurbaan 93, 1072 EX Amsterdam, Netherlands",
-          "mapQuery": "Subway, Amsterdam",
+          "notes": "",
+          "mapQuery": "2D Café Beloved, Budapest",
           "time": "15:00",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "2D Café Beloved",
+            "address": "Budapest, Szent István krt. 4, 1137 Hungary",
+            "location": {
+              "lat": 47.513095899999996,
+              "lng": 19.0488781
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    540,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    540,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    540,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    540,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    540,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    540,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    540,
+                    1320
+                  ]
+                ]
+              }
+            ],
+            "query": "2D Café Beloved, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-3g7puw",
-          "title": "Castell",
+          "id": "item-1796758672910-avyt2b",
+          "title": "Forni di Napoli",
           "category": "Sightseeing",
-          "notes": "Lijnbaansgracht 254, 252, 1017 RK Amsterdam, Netherlands",
-          "mapQuery": "Castell, Amsterdam",
+          "notes": "",
+          "mapQuery": "Forni di Napoli, Budapest",
           "time": "16:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Forni di Napoli",
+            "address": "Budapest, Szent István krt. 7-9, 1055 Hungary",
+            "location": {
+              "lat": 47.5122569,
+              "lng": 19.0498118
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "Forni di Napoli, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-yzrju5",
-          "title": "Douglas",
-          "category": "Shopping",
-          "notes": "Kalverstraat 71, 1012 NZ Amsterdam, Netherlands",
-          "mapQuery": "Douglas, Amsterdam",
-          "time": "18:30",
+          "id": "item-1796758672911-ilj9ib",
+          "title": "Egyszarvú",
+          "category": "Sightseeing",
+          "notes": "Budapest, Nagymező u. 64, 1065 Hungary",
+          "mapQuery": "Egyszarvú, Budapest",
+          "time": "17:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Egyszarvú | Unicorn Bistro",
+            "address": "Budapest, Nagymező u. 64, 1065 Hungary",
+            "location": {
+              "lat": 47.506121199999995,
+              "lng": 19.0561448
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": []
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1200
+                  ]
+                ]
+              }
+            ],
+            "query": "Egyszarvú, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "meal-d-4-1793135487028",
-          "title": "Dinner in Amsterdam-Noord",
+          "id": "item-1796758672910-o08llw",
+          "title": "Il Mulino Italian Bistro pizzeria",
           "category": "Food & Drink",
-          "notes": "Search for a spot near where the day takes you",
-          "mapQuery": "dinner Amsterdam-Noord Amsterdam",
+          "notes": "Budapest, Klauzál tér 13, 1072 Hungary",
+          "mapQuery": "Il Mulino Italian Bistro pizzeria, Budapest",
           "time": "19:30",
           "isMeal": true,
           "mealType": "dinner",
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Il Mulino Italian Bistro pizzeria",
+            "address": "Budapest, Klauzál tér 13, 1072 Hungary",
+            "location": {
+              "lat": 47.5004754,
+              "lng": 19.063915299999998
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    690,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    690,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    690,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    690,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    690,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    690,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    690,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Il Mulino Italian Bistro pizzeria, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         }
-      ]
+      ],
+      "routeStraightened": true
     },
     {
       "id": "day5",
       "dayNumber": 5,
-      "date": "Nov 8",
+      "date": "Feb 7",
       "weekday": "Sun",
-      "title": "Day 5: Nov 8",
-      "subtitle": "Departure",
-      "area": "De Pijp & Albert Cuyp",
+      "title": "Day 5: Feb 7",
+      "subtitle": "Budapest City Center",
+      "area": "Budapest City Center",
       "items": [
         {
-          "id": "item-1793135487024-bp8zsz",
-          "title": "Rijksmuseum",
-          "category": "Culture & Museum",
-          "notes": "Museumstraat 1, 1071 XX Amsterdam, Netherlands",
-          "mapQuery": "Rijksmuseum, Amsterdam",
-          "time": "09:30",
-          "isMeal": false,
-          "mealType": null,
-          "completed": false
-        },
-        {
-          "id": "item-1793135487024-ht0dr5",
-          "title": "Eggs Benaddicted Prinsengracht",
+          "id": "item-1796758672911-i3eq6n",
+          "title": "Subway",
           "category": "Sightseeing",
-          "notes": "Prinsengracht 474, 1017 KG Amsterdam, Netherlands",
-          "mapQuery": "Eggs Benaddicted Prinsengracht, Amsterdam",
+          "notes": "Budapest, Rákóczi út 1, 1088 Hungary",
+          "mapQuery": "Subway, Budapest",
           "time": "10:00",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Subway",
+            "address": "Budapest, Rákóczi út 1, 1088 Hungary",
+            "location": {
+              "lat": 47.4940752,
+              "lng": 19.0608059
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    0,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "Subway, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-xwv0fy",
-          "title": "The LEGO® Store Amsterdam",
-          "category": "Shopping",
-          "notes": "Kalverstraat 57, 1012 NZ Amsterdam, Netherlands",
-          "mapQuery": "The LEGO® Store Amsterdam",
-          "time": "13:00",
+          "id": "item-1796758672911-u54sqq",
+          "title": "New York Café",
+          "category": "Food & Drink",
+          "notes": "Budapest, Erzsébet krt. 9-11, 1073 Hungary",
+          "mapQuery": "New York Café, Budapest",
+          "time": "11:00",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "New York Café",
+            "address": "Budapest, Erzsébet krt. 9-11, 1074 Hungary",
+            "location": {
+              "lat": 47.4987259,
+              "lng": 19.0704556
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    420,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    420,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    420,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    420,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    420,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    420,
+                    1500
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    420,
+                    1500
+                  ]
+                ]
+              }
+            ],
+            "query": "New York Café, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "meal-l-5-1793135487028",
-          "title": "New York Deli Amsterdam",
+          "id": "item-1796758672911-zkywp8",
+          "title": "Kaptafa Brunch",
           "category": "Food & Drink",
-          "notes": "Pastrami on rye & quick gourmet sandwiches",
-          "mapQuery": "New York Deli Amsterdam",
-          "time": "14:30",
-          "isMeal": true,
-          "mealType": "lunch",
-          "completed": false
+          "notes": "Budapest, Akácfa u. 37-39, 1072 Hungary",
+          "mapQuery": "Kaptafa Brunch, Budapest",
+          "time": "11:30",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Kaptafa Brunch",
+            "address": "Budapest, Akácfa u. 37-39, 1072 Hungary",
+            "location": {
+              "lat": 47.499729099999996,
+              "lng": 19.066217599999998
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    540,
+                    930
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    540,
+                    930
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    540,
+                    930
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    540,
+                    930
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    540,
+                    930
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    540,
+                    930
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    540,
+                    930
+                  ]
+                ]
+              }
+            ],
+            "query": "Kaptafa Brunch, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-b9uj5e",
-          "title": "Van Stapele Koekmakerij",
+          "id": "item-1796758672911-tq556w",
+          "title": "Belli di Mamma - Contemporary Neapolitan Pizza",
           "category": "Food & Drink",
           "notes": "",
-          "mapQuery": "Van Stapele Koekmakerij, Amsterdam",
+          "mapQuery": "Belli di Mamma - Contemporary Neapolitan Pizza, Budapest",
+          "time": "13:00",
+          "isMeal": true,
+          "mealType": "lunch",
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Belli di Mamma - Contemporary Neapolitan Pizza",
+            "address": "Budapest, Akácfa u. 45, 1072 Hungary",
+            "location": {
+              "lat": 47.5001059,
+              "lng": 19.0658132
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Belli di Mamma - Contemporary Neapolitan Pizza, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-geeq6w",
+          "title": "Digó Pizzeria",
+          "category": "Food & Drink",
+          "notes": "Budapest, Kazinczy u. 32, 1075 Hungary",
+          "mapQuery": "Digó Pizzeria, Budapest",
+          "time": "14:30",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Digó Pizzeria",
+            "address": "Budapest, Kazinczy u. 32, 1075 Hungary",
+            "location": {
+              "lat": 47.498287999999995,
+              "lng": 19.0623289
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    1020,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    780,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    780,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Digó Pizzeria, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-2wq75q",
+          "title": "Pastamore Budapest",
+          "category": "Sightseeing",
+          "notes": "Budapest, Dob u. 18, 1072 Hungary",
+          "mapQuery": "Pastamore Budapest",
+          "time": "15:00",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Pastamore Budapest",
+            "address": "Budapest, Dob u. 18, 1072 Hungary",
+            "location": {
+              "lat": 47.4979789,
+              "lng": 19.0605002
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "Pastamore Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-ye2i2h",
+          "title": "Beef & Bone",
+          "category": "Sightseeing",
+          "notes": "Budapest, Belgrád rkp. 17, 1056 Hungary",
+          "mapQuery": "Beef & Bone, Budapest",
           "time": "16:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Beef & Bone",
+            "address": "Budapest, Belgrád rkp. 17, 1056 Hungary",
+            "location": {
+              "lat": 47.489137899999996,
+              "lng": 19.054201
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": []
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Beef & Bone, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "item-1793135487024-wsji0b",
-          "title": "Manneken Pis Damrak",
-          "category": "Food & Drink",
-          "notes": "Damrak 41, 1012 LK Amsterdam, Netherlands",
-          "mapQuery": "Manneken Pis Damrak, Amsterdam",
-          "time": "18:00",
+          "id": "item-1796758672910-j80i0u",
+          "title": "Fluffy & Me",
+          "category": "Sightseeing",
+          "notes": "",
+          "mapQuery": "Fluffy & Me, Budapest",
+          "time": "17:30",
           "isMeal": false,
           "mealType": null,
-          "completed": false
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Fluffy & Me",
+            "address": "Budapest, Kazinczy u. 52 C, 1075 Hungary",
+            "location": {
+              "lat": 47.4996078,
+              "lng": 19.0604648
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    600,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              }
+            ],
+            "query": "Fluffy & Me, Budapest",
+            "checkedAt": "2026-12-08"
+          }
         },
         {
-          "id": "travel-1793135487026-v6p3e",
-          "title": "Leave for your 21:30 departure",
+          "id": "item-1796758672910-095mgh",
+          "title": "Neko Sushi Restaurant",
+          "category": "Food & Drink",
+          "notes": "Budapest, Király u. 48, 1061 Hungary",
+          "mapQuery": "Neko Sushi Restaurant, Budapest",
+          "time": "19:30",
+          "isMeal": true,
+          "mealType": "dinner",
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Neko Sushi Restaurant",
+            "address": "Budapest, Király u. 48, 1061 Hungary",
+            "location": {
+              "lat": 47.5013892,
+              "lng": 19.0616433
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1320
+                  ]
+                ]
+              }
+            ],
+            "query": "Neko Sushi Restaurant, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        }
+      ],
+      "routeStraightened": true
+    },
+    {
+      "id": "day6",
+      "dayNumber": 6,
+      "date": "Feb 8",
+      "weekday": "Mon",
+      "title": "Day 6: Feb 8",
+      "subtitle": "Departure",
+      "area": "Budapest Cultural Quarter",
+      "items": [
+        {
+          "id": "item-1796758672911-g9l5bg",
+          "title": "Blue Bird Cafe",
+          "category": "Food & Drink",
+          "notes": "Budapest, Dob u. 16, 1074 Hungary",
+          "mapQuery": "Blue Bird Cafe, Budapest",
+          "time": "10:00",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Blue Bird Cafe",
+            "address": "Budapest, Dob u. 16, 1074 Hungary",
+            "location": {
+              "lat": 47.498198099999996,
+              "lng": 19.0596961
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    540,
+                    1080
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    540,
+                    1080
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    540,
+                    1080
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    540,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    540,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    540,
+                    1260
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    540,
+                    1260
+                  ]
+                ]
+              }
+            ],
+            "query": "Blue Bird Cafe, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-ymq0vx",
+          "title": "MOOI CAFE",
+          "category": "Food & Drink",
+          "notes": "Budapest, Király u. 46, 1061 Hungary",
+          "mapQuery": "MOOI CAFE, Budapest",
+          "time": "11:00",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "MOOI CAFE",
+            "address": "Budapest, Király u. 46, 1061 Hungary",
+            "location": {
+              "lat": 47.501447399999996,
+              "lng": 19.0615641
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    540,
+                    1020
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    540,
+                    1020
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    540,
+                    1020
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    540,
+                    1020
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    540,
+                    1020
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    540,
+                    1020
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    540,
+                    1020
+                  ]
+                ]
+              }
+            ],
+            "query": "MOOI CAFE, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-c0llgw",
+          "title": "Rim Thanonh Thai Food",
+          "category": "Sightseeing",
+          "notes": "Budapest, Dob u. 60, 1074 Hungary",
+          "mapQuery": "Rim Thanonh Thai Food, Budapest",
+          "time": "11:30",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Rim Thanonh Thai Food",
+            "address": "Budapest, Dob u. 60, 1074 Hungary",
+            "location": {
+              "lat": 47.501604,
+              "lng": 19.0665743
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    660,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    660,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    660,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    660,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    660,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    660,
+                    1320
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    660,
+                    1320
+                  ]
+                ]
+              }
+            ],
+            "query": "Rim Thanonh Thai Food, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672910-dzfthf",
+          "title": "The Fries Pub",
+          "category": "Food & Drink",
+          "notes": "Budapest, Erzsébet krt. 51, 1073 Hungary",
+          "mapQuery": "The Fries Pub, Budapest",
+          "time": "13:00",
+          "isMeal": true,
+          "mealType": "lunch",
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "The Fries Pub",
+            "address": "Budapest, Erzsébet krt. 51, 1073 Hungary",
+            "location": {
+              "lat": 47.5030778,
+              "lng": 19.0663867
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1560
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1560
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1560
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1560
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    690,
+                    1680
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    690,
+                    1680
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    690,
+                    1590
+                  ]
+                ]
+              }
+            ],
+            "query": "The Fries Pub, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-f7ttb5",
+          "title": "Hachapuri",
+          "category": "Sightseeing",
+          "notes": "Budapest, Bajcsy-Zsilinszky út 17, 1065 Hungary",
+          "mapQuery": "Hachapuri, Budapest",
+          "time": "14:30",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Hachapuri",
+            "address": "Budapest, Bajcsy-Zsilinszky út 17, 1065 Hungary",
+            "location": {
+              "lat": 47.501292899999996,
+              "lng": 19.055217
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1380
+                  ]
+                ]
+              }
+            ],
+            "query": "Hachapuri, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672910-3zyx7n",
+          "title": "Forni di Napoli Bazilika",
+          "category": "Sightseeing",
+          "notes": "",
+          "mapQuery": "Forni di Napoli Bazilika, Budapest",
+          "time": "15:30",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Forni di Napoli Bazilika",
+            "address": "Budapest, Október 6. u. 19, 1051 Hungary",
+            "location": {
+              "lat": 47.5018406,
+              "lng": 19.0509921
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    720,
+                    1440
+                  ]
+                ]
+              }
+            ],
+            "query": "Forni di Napoli Bazilika, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "item-1796758672911-9dho8h",
+          "title": "Premier Outlet",
+          "category": "Shopping",
+          "notes": "Biatorbágy, Budaörsi út 4, 2051 Hungary",
+          "mapQuery": "Premier Outlet, Budapest",
+          "time": "16:30",
+          "isMeal": false,
+          "mealType": null,
+          "completed": false,
+          "hours": {
+            "status": "ok",
+            "name": "Premier Outlet",
+            "address": "Biatorbágy, Budaörsi út 4, 2051 Hungary",
+            "location": {
+              "lat": 47.4643999,
+              "lng": 18.8893317
+            },
+            "week": [
+              {
+                "day": 1,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 2,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 3,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 4,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 5,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 6,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              },
+              {
+                "day": 7,
+                "ranges": [
+                  [
+                    600,
+                    1200
+                  ]
+                ]
+              }
+            ],
+            "query": "Premier Outlet, Budapest",
+            "checkedAt": "2026-12-08"
+          }
+        },
+        {
+          "id": "travel-1796758672914-cja2h",
+          "title": "Leave for your 20:40 departure",
           "category": "Travel & Hotel",
           "notes": "",
-          "mapQuery": "Amsterdam",
-          "time": "18:30",
+          "mapQuery": "Budapest",
+          "time": "17:40",
           "isMeal": false,
           "mealType": null,
           "completed": false
         }
-      ]
+      ],
+      "routeStraightened": true
     }
   ]
 };
@@ -1082,6 +4615,23 @@
         const dayProgressBar = document.getElementById('dayProgressBar');
         const overallProgressText = document.getElementById('overallProgressText');
         const overallPercentBadge = document.getElementById('overallPercentBadge');
+        const dayRouteLink = document.getElementById('dayRouteLink');
+
+        // Where each day's route starts
+        const HOTEL_STOP = "Mercure Budapest City Center Hotel, Budapest, Ntak: Sz19000376, Váci u 20, 1052 Hungary";
+
+        // Google Maps directions through the day's spots in their current order, out from the hotel.
+        // Travel stops and spots Google Maps didn't find while planning have no place to show.
+        function dayRouteUrl(day) {
+            const stops = HOTEL_STOP ? [HOTEL_STOP] : [];
+            day.items.forEach(item => {
+                const place = item.hours;
+                if (item.category === 'Travel & Hotel' || !place || !place.location) return;
+                stops.push([place.name, place.address].filter(Boolean).join(', '));
+            });
+            if (stops.length < 2) return null;
+            return 'https://www.google.com/maps/dir/' + stops.slice(0, 10).map(s => encodeURIComponent(s.replace(/\//g, ' '))).join('/');
+        }
 
         const itemModal = document.getElementById('itemModal');
         const itemForm = document.getElementById('itemForm');
@@ -1092,6 +4642,16 @@
         const itemMapQueryInput = document.getElementById('itemMapQueryInput');
         const itemNotesInput = document.getElementById('itemNotesInput');
         const editingItemId = document.getElementById('editingItemId');
+        const listField = document.getElementById('listField');
+        const listLabel = document.getElementById('listLabel');
+        const listInput = document.getElementById('listInput');
+        const listChips = document.getElementById('listChips');
+        const listHint = document.getElementById('listHint');
+        // The list a spot carries, by category (same as the builder): dishes at food spots, a shopping list at shops
+        const SPOT_LISTS = {"Food & Drink":{"key":"dishes","title":"Dishes to try","short":"To try","doneWord":"tried","placeholder":"e.g. Bitterballen","appHint":"Tap a dish on the spot once you've tried it."},"Shopping":{"key":"shoppingList","title":"Shopping list","short":"To buy","doneWord":"bought","placeholder":"e.g. Stroopwafels","appHint":"Tap an item on the spot once you've bought it."}};
+        const LIST_ICONS = { dishes: 'fa-bowl-food', shoppingList: 'fa-bag-shopping' };
+        // Lists in the open add/edit form, by key; saved onto the spot on submit
+        let formLists = {};
         
         const moveModal = document.getElementById('moveModal');
         const moveItemTitle = document.getElementById('moveItemTitle');
@@ -1139,7 +4699,7 @@
         }
 
         function getGoogleMapsUrl(query) {
-            const cleanQuery = query && query.trim().length > 0 ? query.trim() : 'Amsterdam';
+            const cleanQuery = query && query.trim().length > 0 ? query.trim() : "Budapest";
             return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cleanQuery);
         }
 
@@ -1197,6 +4757,10 @@
             // Always sort chronologically so morning is at the top
             day.items.sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
 
+            const routeUrl = dayRouteUrl(day);
+            dayRouteLink.style.display = routeUrl ? 'inline-flex' : 'none';
+            if (routeUrl) dayRouteLink.href = routeUrl;
+
             const completedCount = day.items.filter(i => i.completed).length;
             const totalCount = day.items.length;
             const percent = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
@@ -1229,6 +4793,23 @@
                     ? timeToMinutes(next.time) - timeToMinutes(item.time)
                     : 0;
                 const gapLabel = gapMins > LONG_GAP_MINUTES ? formatGap(gapMins) : '';
+                const hoursInfo = item.category !== 'Travel & Hotel' ? describeHours(item.hours, SHORT_DAYS[day.weekday], item.time) : null;
+                const list = SPOT_LISTS[item.category];
+                const entries = list && Array.isArray(item[list.key]) ? item[list.key] : [];
+                const doneCount = entries.filter(e => e.done).length;
+                const listHtml = entries.length
+                    ? '<div class="spot-list ' + getCategoryBadgeClass(item.category) + '">' +
+                          '<p class="spot-list-label"><i class="fa-solid ' + LIST_ICONS[list.key] + '"></i><span>' + list.short + '</span><b>' + doneCount + '/' + entries.length + ' ' + list.doneWord + '</b></p>' +
+                          '<div class="spot-list-pills">' +
+                              entries.map((entry, eIdx) =>
+                                  '<button type="button" onclick="toggleListEntry(\'' + item.id + '\', ' + eIdx + ')" class="list-pill active-scale' + (entry.done ? ' is-done' : '') + '" aria-pressed="' + (entry.done ? 'true' : 'false') + '">' +
+                                      '<span class="list-tick"><i class="fa-solid fa-check"></i></span>' +
+                                      '<span>' + escapeHtml(entry.text) + '</span>' +
+                                  '</button>'
+                              ).join('') +
+                          '</div>' +
+                      '</div>'
+                    : '';
 
                 // Outer timeline row wrapper
                 const row = document.createElement('div');
@@ -1272,8 +4853,11 @@
                             '</div>' +
                             '<h4 class="spot-title ' + (item.completed ? 'item-text-done' : '') + '">' + escapeHtml(item.title) + '</h4>' +
                             (item.notes ? '<p class="spot-notes ' + (item.completed ? 'opacity-60' : '') + '">' + escapeHtml(item.notes) + '</p>' : '') +
+                            (hoursInfo ? '<p class="spot-hours tone-' + hoursInfo.tone + '"><i class="fa-regular fa-clock"></i><span>' + escapeHtml(hoursInfo.text) + '</span></p>' : '') +
                         '</div>' +
                     '</div>' +
+
+                    listHtml +
 
                     '<!-- Action Buttons -->' +
                     '<div class="spot-actions">' +
@@ -1300,6 +4884,49 @@
             });
         }
 
+        // ===== Opening hours, saved from Google Maps while planning (same rules as the builder) =====
+        const DAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const SHORT_DAYS = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+        const CLOSING_SOON_MINUTES = 60;
+
+        function formatClock(mins) {
+            const m = ((mins % 1440) + 1440) % 1440;
+            return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+        }
+
+        function formatRanges(ranges) {
+            // Word joiners keep "09:00–17:00" on one line when the text wraps
+            return ranges.map(r => r[1] - r[0] >= 1440 ? 'Open 24 hours' : formatClock(r[0]) + '\u2060–\u2060' + formatClock(r[1])).join(', ');
+        }
+
+        function rangesOn(week, dayNum) {
+            const d = week.find(w => w.day === dayNum);
+            return d ? d.ranges : [];
+        }
+
+        // One line about the spot's hours on its day; tone 'ok', 'warn' (closing soon) or 'bad' (closed then)
+        function describeHours(hours, dayNum, time) {
+            if (!hours) return null;
+            if (hours.status === 'closed') return { tone: 'bad', text: 'Google Maps lists this place as closed' };
+            if (hours.status !== 'ok' || !dayNum || !Array.isArray(hours.week)) return null;
+            const ranges = rangesOn(hours.week, dayNum);
+            const hoursText = formatRanges(ranges);
+            // Closed that weekday, except for what's left of the night before
+            const closedAllDay = { tone: 'bad', text: 'Closed on ' + DAY_NAMES[dayNum] + 's' };
+            if (!hasClockTime(time)) return ranges.length ? { tone: 'ok', text: 'Open ' + hoursText } : closedAllDay;
+            const t = timeToMinutes(time);
+            // The night before can still be running (a bar open until 03:00)
+            const lateNight = rangesOn(hours.week, dayNum === 1 ? 7 : dayNum - 1)
+                .filter(r => r[1] > 1440)
+                .map(r => [0, r[1] - 1440]);
+            const current = lateNight.concat(ranges).find(r => t >= r[0] && t < r[1]);
+            if (!current) return ranges.length ? { tone: 'bad', text: 'Closed at ' + formatClock(t) + ' · open ' + hoursText } : closedAllDay;
+            const left = current[1] - t;
+            if (left < CLOSING_SOON_MINUTES) return { tone: 'warn', text: 'Closes at ' + formatClock(current[1]) + ', ' + left + ' min after you arrive' };
+            // Open only from the night before: that day has no hours of its own to show
+            return { tone: 'ok', text: hoursText ? 'Open ' + hoursText : 'Open until ' + formatClock(current[1]) };
+        }
+
         function renderOverallProgress() {
             let total = 0;
             let done = 0;
@@ -1320,6 +4947,16 @@
             const item = day.items.find(i => i.id === itemId);
             if (item) {
                 item.completed = !item.completed;
+                renderApp();
+            }
+        }
+
+        function toggleListEntry(itemId, entryIndex) {
+            const item = getCurrentDay().items.find(i => i.id === itemId);
+            const list = item && SPOT_LISTS[item.category];
+            const entry = list && item[list.key] && item[list.key][entryIndex];
+            if (entry) {
+                entry.done = !entry.done;
                 renderApp();
             }
         }
@@ -1529,6 +5166,75 @@
             }
         }
 
+        // The list box follows the category: dishes for food, a shopping list for shops, nothing otherwise
+        function updateListField() {
+            const list = SPOT_LISTS[itemCategorySelect.value];
+            listField.classList.toggle('hidden', !list);
+            if (!list) return;
+            listField.className = getCategoryBadgeClass(itemCategorySelect.value);
+            listLabel.textContent = list.title;
+            listInput.placeholder = list.placeholder;
+            listHint.textContent = list.appHint;
+            renderFormList();
+        }
+
+        function activeFormList() {
+            const list = SPOT_LISTS[itemCategorySelect.value];
+            if (!list) return null;
+            if (!formLists[list.key]) formLists[list.key] = [];
+            return formLists[list.key];
+        }
+
+        function renderFormList() {
+            const entries = activeFormList() || [];
+            listChips.innerHTML = entries.map((entry, idx) =>
+                '<li class="form-entry">' +
+                    '<span>' + escapeHtml(entry.text) + '</span>' +
+                    '<button type="button" onclick="removeFormEntry(' + idx + ')" aria-label="Remove ' + escapeHtml(entry.text) + '"><i class="fa-solid fa-xmark text-xs"></i></button>' +
+                '</li>'
+            ).join('');
+        }
+
+        // "- milk", "• milk", "1. milk", "[ ] milk" → "milk", so a list pasted from notes reads clean
+        const LIST_MARKER = /^\s*(?:[-*•·–]|\d+[.)]|\[\s*[xX]?\s*\])\s+/;
+
+        // Adds the text to the open list, one entry per line, skipping blanks and repeats
+        function addFormEntries(text) {
+            const entries = activeFormList();
+            if (!entries) return;
+            text.split(/\r?\n/).forEach(line => {
+                const clean = line.replace(LIST_MARKER, '').trim().replace(/\s+/g, ' ');
+                if (!clean || entries.some(e => e.text.toLowerCase() === clean.toLowerCase())) return;
+                entries.push({ id: 'li-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7), text: clean, done: false });
+            });
+            renderFormList();
+        }
+
+        function addTypedEntry() {
+            const text = listInput.value;
+            listInput.value = '';
+            addFormEntries(text);
+        }
+
+        function removeFormEntry(index) {
+            const entries = activeFormList();
+            if (!entries) return;
+            entries.splice(index, 1);
+            renderFormList();
+            listInput.focus();
+        }
+
+        function resetListForm(item) {
+            formLists = {};
+            Object.values(SPOT_LISTS).forEach(list => {
+                if (item && Array.isArray(item[list.key])) {
+                    formLists[list.key] = item[list.key].map(e => Object.assign({}, e));
+                }
+            });
+            listInput.value = '';
+            updateListField();
+        }
+
         function openAddModal() {
             editingItemId.value = '';
             itemTitleInput.value = '';
@@ -1536,6 +5242,7 @@
             itemTimeInput.value = '';
             itemMapQueryInput.value = '';
             itemCategorySelect.value = 'Sightseeing';
+            resetListForm(null);
             modalTitle.textContent = 'Add a spot';
             itemModal.classList.remove('hidden');
             itemModal.classList.add('flex');
@@ -1553,6 +5260,7 @@
             itemTimeInput.value = item.time || '';
             itemMapQueryInput.value = item.mapQuery || '';
             itemCategorySelect.value = item.category || 'Sightseeing';
+            resetListForm(item);
             modalTitle.textContent = 'Edit spot';
             itemModal.classList.remove('hidden');
             itemModal.classList.add('flex');
@@ -1573,6 +5281,8 @@
             const editId = editingItemId.value;
 
             if (!title) return;
+            // Text typed in the list box but not yet added still counts
+            addTypedEntry();
 
             const day = getCurrentDay();
 
@@ -1584,6 +5294,7 @@
                     item.time = time;
                     item.notes = notes;
                     item.mapQuery = mapQuery || title;
+                    Object.assign(item, formLists);
                 }
             } else {
                 const newItem = {
@@ -1595,6 +5306,7 @@
                     mapQuery: mapQuery || title,
                     completed: false
                 };
+                Object.assign(newItem, formLists);
                 day.items.push(newItem);
             }
 
@@ -1625,6 +5337,30 @@
         document.getElementById('cancelModalBtn').onclick = closeModal;
         document.getElementById('resetDayBtn').onclick = resetCurrentDay;
         document.getElementById('closeMoveModalBtn').onclick = closeMoveModal;
+        itemCategorySelect.addEventListener('change', () => {
+            listInput.value = '';
+            updateListField();
+        });
+        document.getElementById('addListBtn').onclick = () => {
+            addTypedEntry();
+            listInput.focus();
+        };
+        // Enter adds the entry instead of saving the whole form
+        listInput.addEventListener('keydown', e => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            addTypedEntry();
+        });
+        // A pasted list (several lines) becomes one entry per line
+        listInput.addEventListener('paste', e => {
+            const pasted = (e.clipboardData || window.clipboardData).getData('text');
+            if (pasted.trim().indexOf('\n') === -1) return;
+            e.preventDefault();
+            const value = listInput.value;
+            const text = value.slice(0, listInput.selectionStart) + pasted + value.slice(listInput.selectionEnd);
+            listInput.value = '';
+            addFormEntries(text);
+        });
 
         const sortDayBtn = document.getElementById('sortDayBtn');
         if (sortDayBtn) {
